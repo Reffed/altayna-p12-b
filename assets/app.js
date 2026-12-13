@@ -13,7 +13,7 @@ const user = () => store.get('user', null);
 
 // бонусы
 const LEVELS = [{ name: 'Росток', from: 0, pct: 5 }, { name: 'Кедр', from: 15000, pct: 7 }, { name: 'Белуха', from: 40000, pct: 10 }];
-const WELCOME = 300, MAX_SHARE = 0.3, FREE_SHIP = 2500, SHIP = 300;
+const WELCOME = 300, MAX_SHARE = 0.25, FREE_SHIP = 2500, SHIP = 300;
 const levelOf = s => [...LEVELS].reverse().find(l => s >= l.from);
 const nextLevel = s => LEVELS.find(l => l.from > s);
 
@@ -60,13 +60,12 @@ function layout() {
   const page = document.body.dataset.nav || document.body.dataset.page, home = page === 'home';
   const nav = [['catalog', 'Магазин', 'catalog.html'], ['lines', 'Линейки', 'index.html#lines'], ['journal', 'Журнал об Алтае', 'journal.html'], ['about', 'О бренде', 'index.html#story'], ['bonus', 'Бонусы', 'index.html#bonus']];
   document.body.insertAdjacentHTML('afterbegin', `
-  <div class="demo-bar">Демо-концепт интернет-магазина «Алтайна». Цены условные; заказы не отправляются, оплата не проводится.</div>
   <header class="header ${home ? 'float' : 'solid'}"><div class="wrap"><div class="bar">
-    <a class="logo" href="index.html"><img src="img/${home ? 'logo-white' : 'logo-blue'}.png" alt="Алтайна"></a>
+    <a class="logo" href="index.html">${home ? '<img src="img/logo-white.png" alt="Алтайна">' : '<img class="lg-w" src="img/logo-white.png" alt="Алтайна"><img class="lg-b" src="img/logo-blue.png" alt="Алтайна">'}</a>
     <nav class="nav" id="nav">${nav.map(([k, t, h]) => `<a href="${h}" class="${k === page ? 'active' : ''}">${t}</a>`).join('')}</nav>
     <div class="icons">
-      <a class="pill" href="account.html" aria-label="Личный кабинет">👤 <span class="lbl">${user() ? esc(user().name.split(' ')[0]) : 'Войти'}</span></a>
-      <a class="pill" href="cart.html" aria-label="Корзина">🧺 <span class="lbl">Корзина</span><span class="count" id="cartCount">0</span></a>
+      <a class="pill" href="account.html" aria-label="Личный кабинет"><svg class="ic7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg> <span class="lbl">${user() ? esc(user().name.split(' ')[0]) : 'Войти'}</span></a>
+      <a class="pill" href="cart.html" aria-label="Корзина"><svg class="ic7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8Z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg> <span class="lbl">Корзина</span><span class="count" id="cartCount">0</span></a>
     </div>
     <button class="burger" aria-label="Меню" onclick="document.getElementById('nav').classList.toggle('open')">☰</button>
   </div></div></header>`);
@@ -76,9 +75,9 @@ function layout() {
     <div><h4>Магазин</h4>${LINES.map(l => `<a href="catalog.html?line=${l.id}">${l.short}</a>`).join('')}</div>
     <div><h4>Журнал</h4><a href="journal.html">Все статьи</a><a href="index.html#map">Карта Алтая</a><a href="article.html?id=tour">Как поехать самому</a></div>
     <div><h4>Контакты</h4><a href="mailto:info@алтайна.рф">info@алтайна.рф</a><a href="tel:+79831743434">+7 983 174-34-34</a><p style="font-size:.85rem;margin-top:8px">Алтайский край, Первомайский район, с. Фирсово</p></div>
-  </div><div class="bottom">© 2026 Алтайна · демо-концепт сайта</div></div></footer><div class="toast" id="toast"></div>`);
+  </div><div class="bottom">© 2026 Алтайна · демо-концепт сайта${typeof PHOTOS !== 'undefined' ? `<span class="credits"> · Фото Алтая — Алтайна</span>` : ''}</div></div></footer><div class="toast" id="toast"></div>`);
   cart.save(cart.items());
-  const fixTop = () => { const h = document.querySelector('.header.float'); if (h) h.style.top = document.querySelector('.demo-bar').offsetHeight + 'px'; };
+  const fixTop = () => { const h = document.querySelector('.header.float'); if (h) h.style.top = '0px'; };
   fixTop(); addEventListener('resize', fixTop);
 }
 
@@ -92,8 +91,10 @@ function card(p) {
       <div class="row"><span class="price">${rub(p.price)}</span><button class="add" aria-label="В корзину" onclick="addToCart('${p.id}')">+</button></div>
     </div></article>`;
 }
+const COVER_PHOTO = { tour: 'multa-lake', kalina: 'aktash-autumn', katun: 'river-rapid', chuysky: 'chuya-road', belukha: 'glacier-river' };
+function coverOf(p, uid) { const f = typeof PHOTOS !== 'undefined' && COVER_PHOTO[p.id]; return f ? `<img src="img/photo/${f}.webp" alt="${PHOTOS[f].ru}" loading="lazy">` : cover(p.cover, uid); }
 function postCard(p, i = 0) {
-  return `<a class="post" href="article.html?id=${p.id}"><div class="cover">${cover(p.cover, 'c' + i)}</div>
+  return `<a class="post" href="article.html?id=${p.id}"><div class="cover">${coverOf(p, 'c' + i)}</div>
     <span class="rub">${p.rubric}</span><h3>${esc(p.title)}</h3><span class="meta">${p.date} · ${p.read}</span></a>`;
 }
 function carouselBtns(trackSel, btnsSel) {
@@ -114,49 +115,39 @@ function reveals() {
 // ---------- страницы ----------
 const pages = {
   home() {
-    // параллакс
-    const bg = $('.hero .bg'), bubbles = document.querySelectorAll('.bubble');
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!still) addEventListener('scroll', () => {
-      const y = scrollY; if (y > innerHeight * 1.2) return;
-      bg.style.transform = `translateY(${y * 0.35}px) scale(1.05)`;
-      bubbles.forEach((b, i) => b.style.transform = `translateY(${-y * (0.25 + i * 0.12)}px)`);
-    }, { passive: true });
-    // крутящееся слово
-    const words = ['работающая', 'действенная', 'натуральная', 'алтайская'], rot = $('#rot'); let wi = 0;
-    if (!still) setInterval(() => { rot.classList.add('out'); setTimeout(() => { wi = (wi + 1) % words.length; rot.textContent = words[wi]; rot.classList.remove('out'); }, 350); }, 2400);
-    // линейки
-    let cur = 'norm';
+    const bg = $('.hero .bg'), bubbles = document.querySelectorAll('.bubble');
+    // фон первого экрана неподвижен: сдвиг скриптом при быстрой прокрутке дрожит
+    const rot = $('#rot');
+    if (rot && !still) { const words = ['работающая', 'действенная', 'натуральная', 'алтайская']; let wi = 0;
+      setInterval(() => { rot.classList.add('out'); setTimeout(() => { wi = (wi + 1) % words.length; rot.textContent = words[wi]; rot.classList.remove('out'); }, 350); }, 2400); }
     const tabs = $('#lineTabs'), view = $('#lineView');
-    const draw = () => {
-      const l = lineOf(cur);
-      tabs.innerHTML = LINES.map(x => `<button class="tab ${x.id === cur ? 'on' : ''}" style="--c:${x.color}" data-l="${x.id}">${x.name}</button>`).join('');
-      view.style.setProperty('--c', l.color);
-      view.innerHTML = `<div class="line-photo fade-swap"><img src="${l.photo}" alt="Линейка ${esc(l.name)}"></div>
-        <div class="line-info fade-swap"><h3>${l.name}</h3><p>${l.about}</p>
-          <div class="ingr">${l.ingr.map(([n, t]) => `<div><b>${n}</b>${t}</div>`).join('')}</div>
-          <div class="head-row" style="margin-bottom:12px"><b style="color:var(--blue-deep)">Средства линейки</b><div class="car-btns" id="lineBtns"></div></div>
-          <div class="track" id="lineTrack">${PRODUCTS.filter(p => p.line === cur).map(card).join('')}</div></div>`;
-      carouselBtns('#lineTrack', '#lineBtns');
-    };
-    tabs.onclick = e => { if (e.target.dataset.l) { cur = e.target.dataset.l; draw(); } };
-    draw();
-    // хиты
-    $('#hitTrack').innerHTML = PRODUCTS.filter(p => p.hit).concat(PRODUCTS.filter(p => !p.hit && p.line === 'body').slice(0, 2)).map(card).join('');
-    carouselBtns('#hitTrack', '#hitBtns');
-    // ягоды
+    if (tabs) { let cur = 'norm';
+      const draw = () => {
+        const l = lineOf(cur);
+        tabs.innerHTML = LINES.map(x => `<button class="tab ${x.id === cur ? 'on' : ''}" style="--c:${x.color}" data-l="${x.id}">${x.name}</button>`).join('');
+        view.style.setProperty('--c', l.color);
+        view.innerHTML = `<div class="line-photo fade-swap"><img src="${l.photo}" alt="Линейка ${esc(l.name)}"></div>
+          <div class="line-info fade-swap"><h3>${l.name}</h3><p>${l.about}</p>
+            <div class="ingr">${l.ingr.map(([n, t]) => `<div><b>${n}</b>${t}</div>`).join('')}</div>
+            <div class="head-row" style="margin-bottom:12px"><b class="sub-h">Средства линейки</b><div class="car-btns" id="lineBtns"></div></div>
+            <div class="track" id="lineTrack">${PRODUCTS.filter(p => p.line === cur).map(card).join('')}</div></div>`;
+        carouselBtns('#lineTrack', '#lineBtns');
+      };
+      tabs.onclick = e => { if (e.target.dataset.l) { cur = e.target.dataset.l; draw(); } };
+      draw(); }
+    if ($('#hitTrack')) { $('#hitTrack').innerHTML = PRODUCTS.filter(p => p.hit).concat(PRODUCTS.filter(p => !p.hit && p.line === 'body').slice(0, 2)).map(card).join(''); carouselBtns('#hitTrack', '#hitBtns'); }
     const row = $('#berryRow'), bt = $('#berryText');
-    row.innerHTML = BERRIES.map((b, i) => `<button class="berry ${i === 1 ? 'on' : ''}" data-i="${i}"><img src="${b.img}" alt="${b.name}"><span>${b.name}</span></button>`).join('');
-    const pick = i => { row.querySelectorAll('.berry').forEach((b, j) => b.classList.toggle('on', j === i)); bt.innerHTML = `<b>${BERRIES[i].name}.</b> ${BERRIES[i].text}`; };
-    row.onclick = e => { const b = e.target.closest('.berry'); if (b) pick(+b.dataset.i); };
-    pick(1);
-    // карта
+    if (row) {
+      row.innerHTML = BERRIES.map((b, i) => `<button class="berry ${i === 1 ? 'on' : ''}" data-i="${i}"><img src="${b.img}" alt="${b.name}"><span>${b.name}</span></button>`).join('');
+      const pick = i => { row.querySelectorAll('.berry').forEach((b, j) => b.classList.toggle('on', j === i)); bt.innerHTML = `<b>${BERRIES[i].name}.</b> ${BERRIES[i].text}`; };
+      row.onclick = e => { const b = e.target.closest('.berry'); if (b) pick(+b.dataset.i); };
+      pick(1);
+    }
     drawMap();
-    // журнал
-    $('#postTrack').innerHTML = POSTS.map(postCard).join('');
-    carouselBtns('#postTrack', '#postBtns');
-    // подписка
-    $('#sub').onsubmit = e => { e.preventDefault(); e.target.innerHTML = '<p style="font-weight:600;color:var(--forest)">Спасибо! Напишем, как только ягодная линейка появится в продаже 🍓</p>'; };
+    if ($('#postTrack')) { $('#postTrack').innerHTML = POSTS.map(postCard).join(''); carouselBtns('#postTrack', '#postBtns'); }
+    if ($('#sub')) $('#sub').onsubmit = e => { e.preventDefault(); e.target.innerHTML = '<p class="thanks">Спасибо! Напишем, как только ягодная линейка появится в продаже 🍓</p>'; };
+    if ($('#stars')) stars($('#stars'), still);
   },
   catalog() {
     let line = qs.get('line') || 'all', type = 'all';
@@ -253,7 +244,7 @@ const pages = {
         <label for="re">Email или телефон</label><input id="re" required placeholder="anna@mail.ru">
         <button class="btn" style="margin-top:18px">Войти</button>
         <p style="font-size:.8rem;margin-top:10px">Демо: данные хранятся только в вашем браузере. На настоящем сайте — вход по коду из SMS.</p></form>
-        <div class="bonus-card"><div class="eyebrow" style="color:#FFE2A6">Бонусная программа</div><div class="big">${WELCOME}</div><p>бонусов сразу после регистрации</p><p style="opacity:.85;font-size:.92rem">1 бонус = 1 ₽. Бонусами можно оплатить до 30% заказа.</p></div></div>`;
+        <div class="bonus-card"><div class="eyebrow" style="color:#FFE2A6">Бонусная программа</div><div class="big">${WELCOME}</div><p>бонусов сразу после регистрации</p><p style="opacity:.85;font-size:.92rem">1 бонус = 1 ₽. Бонусами можно оплатить до 25% заказа.</p></div></div>`;
       $('#reg').onsubmit = e => { e.preventDefault(); store.set('user', { name: $('#rn').value.trim(), login: $('#re').value.trim(), phone: '', bonus: WELCOME, spent: 0, orders: [], since: new Date().toLocaleDateString('ru-RU') }); location.reload(); };
       return;
     }
@@ -267,7 +258,7 @@ const pages = {
     const T = {
       orders: () => u.orders.length ? `<table><tr><th>Заказ</th><th>Дата</th><th>Сумма</th><th>Бонусы</th><th>Статус</th></tr>${u.orders.map(o => `<tr><td>${o.no}</td><td>${o.date}</td><td>${rub(o.total)}</td><td>${o.used ? '−' + o.used + ' / ' : ''}+${o.earned}</td><td>${o.status}</td></tr>`).join('')}</table>` : `<p>Заказов пока нет.</p><a class="btn small" href="catalog.html">В каталог</a>`,
       profile: () => `<p><b>${esc(u.name)}</b><br>${esc(u.login)}<br>С нами с ${u.since}</p><button class="btn ghost small" id="out" style="border:1px solid var(--line)">Выйти</button>`,
-      rules: () => `<p>• ${WELCOME} бонусов за регистрацию.<br>• Кешбэк: ${LEVELS.map(l => `«${l.name}» — ${l.pct}%${l.from ? ` от ${rub(l.from)} покупок` : ''}`).join(', ')}.<br>• 1 бонус = 1 ₽, до 30% заказа.<br>• Приведи подругу — по ${WELCOME} бонусов вам обеим.<br>• Бесплатная доставка от ${rub(FREE_SHIP)}.</p>`,
+      rules: () => `<p>• ${WELCOME} бонусов за регистрацию.<br>• Кешбэк: ${LEVELS.map(l => `«${l.name}» — ${l.pct}%${l.from ? ` от ${rub(l.from)} покупок` : ''}`).join(', ')}.<br>• 1 бонус = 1 ₽, до 25% заказа.<br>• Приведи друга — по ${WELCOME} бонусов вам обоим.<br>• Бесплатная доставка от ${rub(FREE_SHIP)}.</p>`,
     };
     const show = t => { $('#tab').innerHTML = T[t](); $('#tabs').querySelectorAll('.chip').forEach(b => b.classList.toggle('on', b.dataset.t === t)); const o = $('#out'); if (o) o.onclick = () => { store.set('user', null); location.reload(); }; };
     $('#tabs').onclick = e => e.target.dataset.t && show(e.target.dataset.t);
@@ -293,7 +284,7 @@ const pages = {
       <div class="eyebrow" style="margin-top:28px">${p.rubric}</div>
       <h1 style="font-size:clamp(2.3rem,5vw,3.8rem)">${esc(p.title)}</h1>
       <p>${p.date} · ${p.read} чтения</p>
-      <div class="cover">${cover(p.cover, 'art')}</div>
+      <div class="cover">${coverOf(p, 'art')}</div>
       <p class="lead">${esc(p.lead)}</p>
       ${p.body.map(([h, t]) => `<h2>${esc(h)}</h2><p>${esc(t)}</p>`).join('')}
       <div class="video"><div><div class="play">▶</div>Место для видео из поездки<br><span style="opacity:.8;font-size:.9rem">VK Видео, RUTUBE или YouTube</span></div></div>
@@ -315,28 +306,49 @@ function drawMap() {
   const tract = [[86, 114], [243, 257], [326, 359], [286, 519], [344, 572], [405, 625], [506, 649], [624, 704]];
   const towns = [['Барнаул', 86, 114], ['Бийск', 243, 257], ['Горно-Алтайск', 326, 359], ['Кош-Агач', 624, 704]];
   box.innerHTML = `<svg viewBox="0 0 720 800" role="img" aria-label="Схематическая карта Алтая">
-    <defs><linearGradient id="land" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEF5D6"/><stop offset=".45" stop-color="#DCEBD0"/><stop offset="1" stop-color="#D6E1F0"/></linearGradient></defs>
-    <path d="M30 40 L250 18 L430 110 L560 290 L700 560 L690 770 L520 792 L370 780 L290 650 L190 520 L110 380 L30 250 Z" fill="url(#land)" stroke="#C4D6B6" stroke-width="2" stroke-linejoin="round"/>
-    ${[[330, 600], [420, 700], [520, 560], [470, 720], [600, 640], [380, 520]].map(([x, y], i) => `<path d="M${x - 34} ${y + 22} L${x} ${y - 26} L${x + 34} ${y + 22}Z" fill="#B9C7E4" opacity="${.55 + i * .05}"/><path d="M${x - 9} ${y - 13} L${x} ${y - 26} L${x + 9} ${y - 13}Z" fill="#fff"/>`).join('')}
+    <defs><linearGradient id="land" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--map-1,#EEF5D6)"/><stop offset=".45" style="stop-color:var(--map-2,#DCEBD0)"/><stop offset="1" style="stop-color:var(--map-3,#D6E1F0)"/></linearGradient></defs>
+    <path d="M30 40 L250 18 L430 110 L560 290 L700 560 L690 770 L520 792 L370 780 L290 650 L190 520 L110 380 L30 250 Z" fill="url(#land)" style="stroke:var(--map-edge,#C4D6B6)" stroke-width="2" stroke-linejoin="round"/>
+    ${[[330, 600], [420, 700], [520, 560], [470, 720], [600, 640], [380, 520]].map(([x, y], i) => `<path d="M${x - 34} ${y + 22} L${x} ${y - 26} L${x + 34} ${y + 22}Z" style="fill:var(--map-peak,#B9C7E4)" opacity="${.55 + i * .05}"/><path d="M${x - 9} ${y - 13} L${x} ${y - 26} L${x + 9} ${y - 13}Z" fill="#fff"/>`).join('')}
     <path d="M${P(ob)}" fill="none" stroke="#7CC6D8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M${P(katun)}" fill="none" stroke="#5ED0C8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M${P(biya)}" fill="none" stroke="#7CC6D8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
     <ellipse cx="480" cy="430" rx="10" ry="44" transform="rotate(-12 480 430)" fill="#5ED0C8"/>
     <path d="M${P(tract)}" fill="none" stroke="#F0A35E" stroke-width="3" stroke-dasharray="8 7" stroke-linecap="round"/>
-    ${towns.map(([n, x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="#4E5557"/><text x="${x + 9}" y="${y + (n === 'Барнаул' ? 18 : -6)}" font-size="13" fill="#4E5557" font-family="Montserrat">${n}</text>`).join('')}
+    ${towns.map(([n, x, y]) => `<circle cx="${x}" cy="${y}" r="4" style="fill:var(--map-town,#4E5557)"/><text x="${x + 9}" y="${y + (n === 'Барнаул' ? 18 : -6)}" font-size="13" style="fill:var(--map-town,#4E5557)">${n}</text>`).join('')}
     ${PLACES.map(p => `<g class="pin ${p.kind}" data-id="${p.id}" tabindex="0"><circle class="halo" cx="${p.x}" cy="${p.y}" r="14"/><circle class="dot" cx="${p.x}" cy="${p.y}" r="9" fill="${p.kind === 'home' ? '#F0A35E' : '#90A722'}" stroke="#fff" stroke-width="3"/><text x="${p.x + 15}" y="${p.y + 5}">${p.name}</text></g>`).join('')}
-    <text x="40" y="780" font-size="12" fill="#8A9396" font-family="Montserrat">Схема, масштаб условный</text>
+    <text x="40" y="780" font-size="12" style="fill:var(--map-town,#8A9396)">Схема, масштаб условный</text>
   </svg>`;
   const card = $('#placeCard');
   const pick = id => {
     const p = PLACES.find(x => x.id === id), post = POSTS.find(x => x.id === p.post);
     box.querySelectorAll('.pin').forEach(g => g.classList.toggle('on', g.dataset.id === id));
-    card.innerHTML = `<div class="eyebrow">${p.kind === 'home' ? 'Здесь рождается Алтайна' : 'Место на карте'}</div><h3 style="font-size:2rem">${p.name}</h3><p>${p.text}</p>
+    const PH = { srostki: 'aktash-autumn', chemal: 'river-rapid', teletskoe: 'multa-pines', chuya: 'chuya-road', belukha: 'glacier-river' };
+    const ph = typeof PHOTOS !== 'undefined' && PH[id];
+    card.innerHTML = `${ph ? `<img class="place-photo" src="img/photo/${ph}.webp" alt="${PHOTOS[ph].ru}">` : ''}<div class="eyebrow">${p.kind === 'home' ? 'Здесь рождается Алтайна' : 'Место на карте'}</div><h3 style="font-size:2rem">${p.name}</h3><p>${p.text}</p>
       ${post ? `<a class="btn small blue" href="article.html?id=${post.id}">Читать: ${esc(post.title)}</a>` : '<a class="btn small" href="catalog.html">Смотреть средства</a>'}`;
   };
   box.addEventListener('click', e => { const g = e.target.closest('.pin'); if (g) pick(g.dataset.id); });
   box.addEventListener('keydown', e => { const g = e.target.closest('.pin'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(g.dataset.id); } });
   pick('firsovo');
+}
+
+function stars(cv, still) {
+  const ctx = cv.getContext('2d'); let W, H, pts = [], shoot = null;
+  const size = () => { W = cv.width = cv.offsetWidth * devicePixelRatio; H = cv.height = cv.offsetHeight * devicePixelRatio;
+    pts = Array.from({ length: Math.round(W * H / 9000) }, () => ({ x: Math.random() * W, y: Math.random() * H * 0.7, r: Math.random() * 1.4 + .3, p: Math.random() * 6.3, s: Math.random() * .02 + .005 })); };
+  size(); addEventListener('resize', size);
+  const frame = () => {
+    ctx.clearRect(0, 0, W, H);
+    for (const s of pts) { s.p += s.s; ctx.globalAlpha = .35 + .65 * Math.abs(Math.sin(s.p)); ctx.fillStyle = '#FFF6DA'; ctx.beginPath(); ctx.arc(s.x, s.y, s.r * devicePixelRatio, 0, 6.3); ctx.fill(); }
+    if (!shoot && Math.random() < .006) shoot = { x: Math.random() * W * .7, y: Math.random() * H * .3, l: 0 };
+    if (shoot) { shoot.l += 14 * devicePixelRatio; const g = ctx.createLinearGradient(shoot.x, shoot.y, shoot.x + shoot.l, shoot.y + shoot.l * .4);
+      g.addColorStop(0, 'rgba(255,246,218,0)'); g.addColorStop(1, 'rgba(255,246,218,.9)'); ctx.globalAlpha = 1; ctx.strokeStyle = g; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(shoot.x, shoot.y); ctx.lineTo(shoot.x + shoot.l, shoot.y + shoot.l * .4); ctx.stroke();
+      if (shoot.l > W * .25) shoot = null; }
+    if (!still && vis) requestAnimationFrame(frame); else running = false;
+  };
+  let vis = true, running = true;
+  new IntersectionObserver(e => { vis = e[0].isIntersecting; if (vis && !running && !still) { running = true; requestAnimationFrame(frame); } }).observe(cv);
+  frame();
 }
 
 document.addEventListener('DOMContentLoaded', () => { layout(); pages[document.body.dataset.page]?.(); reveals(); });
